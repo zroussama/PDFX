@@ -5,7 +5,7 @@ import { ScrollSmoother } from 'gsap/ScrollSmoother';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
-export function scrollToPdfxSection(sectionId: string) {
+export function scrollToPdfxSection(sectionId: string, offsetPx = 84) {
   if (typeof window === 'undefined') return;
   if (sectionId === 'top') {
     const smoother = ScrollSmoother.get();
@@ -23,7 +23,8 @@ export function scrollToPdfxSection(sectionId: string) {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smoother = ScrollSmoother.get();
   if (smoother && !prefersReduced) {
-    smoother.scrollTo(el, true, 'top 80px');
+    ScrollTrigger.refresh();
+    smoother.scrollTo(el, true, `top ${offsetPx}px`);
   } else {
     el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
   }

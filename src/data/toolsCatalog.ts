@@ -50,7 +50,7 @@ export interface PdfxToolDefinition {
     | 'modal:fix-page-size'
     | 'modal:repair'
     | 'modal:secure'
-    | 'modal:ocr-studio';
+    | 'modal:ocr-simple';
   presetArg?: string;
 }
 
@@ -196,10 +196,9 @@ export const PDFX_TOOLS: PdfxToolDefinition[] = [
   {
     id: 'ocr-pdf',
     name: 'OCR PDF',
-    description: 'Hybrid local text + Tesseract OCR, Draw-a-Table, region exclusion, and Markdown export',
+    description: 'Read and copy text from scanned PDF pages',
     category: 'organize-manage',
-    runnerMode: 'modal:ocr-studio',
-    presetArg: 'pdf',
+    runnerMode: 'modal:ocr-simple',
   },
   {
     id: 'add-attachments',
@@ -564,18 +563,10 @@ export const PDFX_TOOLS: PdfxToolDefinition[] = [
   {
     id: 'markdown-to-pdf',
     name: 'Markdown to PDF',
-    description: 'Convert Markdown files to PDF with styling',
+    description: 'Convert Markdown files to PDF with clean formatting',
     category: 'convert-to-pdf',
     runnerMode: 'modal:convert-to-pdf',
     presetArg: 'markdown',
-  },
-  {
-    id: 'markdown-to-excel',
-    name: 'Markdown to Excel',
-    description: 'Parse GFM Markdown tables into multi-sheet .xlsx Excel workbooks',
-    category: 'convert-to-pdf',
-    runnerMode: 'modal:ocr-studio',
-    presetArg: 'md2xlsx',
   },
   {
     id: 'email-to-pdf',
@@ -698,26 +689,10 @@ export const PDFX_TOOLS: PdfxToolDefinition[] = [
   {
     id: 'extract-tables',
     name: 'Extract Tables',
-    description: 'Extract tables from PDF as structured JSON or CSV',
+    description: 'Save PDF text tables as CSV or JSON spreadsheets',
     category: 'convert-from-pdf',
     runnerMode: 'modal:convert-from-pdf',
     presetArg: 'tables',
-  },
-  {
-    id: 'pdf-to-markdown',
-    name: 'PDF to Markdown',
-    description: 'Convert text or scanned PDFs to Markdown with hybrid OCR and Draw-a-Table',
-    category: 'convert-from-pdf',
-    runnerMode: 'modal:ocr-studio',
-    presetArg: 'pdf',
-  },
-  {
-    id: 'image-to-markdown',
-    name: 'Image to Markdown',
-    description: 'Recognize PNG/JPEG screenshots into clean Markdown with local OCR',
-    category: 'convert-from-pdf',
-    runnerMode: 'modal:ocr-studio',
-    presetArg: 'image',
   },
 
   // Optimize & Repair

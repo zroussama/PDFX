@@ -81,18 +81,18 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
       {/* Header & Controls */}
       <div
         data-speed="clamp(0.98)"
-        className="flex flex-col gap-5 border-b border-zinc-800/80 pb-6 lg:flex-row lg:items-end lg:justify-between"
+        className="flex flex-col gap-5 border-b border-zinc-200 pb-6 lg:flex-row lg:items-end lg:justify-between dark:border-zinc-800/80"
       >
         <div>
-          <p className="font-mono-tabular text-xs font-medium tracking-wider text-[#A855F7]">
-            LOCAL ENGINE SUITE · {PDFX_TOOLS.length} UTILITIES
+          <p className="font-mono-tabular text-xs font-medium tracking-wider text-[#7C3AED] dark:text-[#A855F7]">
+            ALL TOOLS · {PDFX_TOOLS.length} READY
           </p>
-          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl text-balance">
-            Every PDF workflow in browser memory.
+          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl text-balance">
+            Find any PDF task in seconds.
           </h2>
           <StrokeAccent active duration={0.6} className="mt-2 h-2 w-32" />
-          <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-            Inspect, impose, sign, convert, repair, and encrypt documents deterministically with zero server uploads.
+          <p className="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+            Search or pick a category below—every tool runs privately on your own computer.
           </p>
         </div>
 
@@ -100,23 +100,23 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
           <div className="relative w-full sm:w-72">
             <IconSearch
               stroke={1.75}
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500"
               aria-hidden="true"
             />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter tools (e.g. Sign, N-up, JSON)..."
+              placeholder="Search tools (e.g. Sign, Merge, Word)..."
               aria-label="Search PDFX tools"
-              className="w-full rounded-lg border border-zinc-800 bg-[#111115] py-2 pl-9 pr-8 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-[#8B5CF6] focus:outline-none"
+              className="w-full rounded-lg border border-zinc-200 bg-white py-2 pl-9 pr-8 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-[#111115] dark:text-zinc-100 dark:placeholder:text-zinc-500"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-500 hover:text-zinc-200"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200"
               >
                 <IconX stroke={1.75} className="h-3.5 w-3.5" />
               </button>
@@ -126,7 +126,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
           <div
             role="group"
             aria-label="Layout view mode"
-            className="flex items-center rounded-lg border border-zinc-800 bg-[#111115] p-1"
+            className="flex items-center rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-[#111115]"
           >
             <button
               type="button"
@@ -136,7 +136,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'list'
                   ? 'bg-[#8B5CF6] text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
               }`}
             >
               <IconLayoutList stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
@@ -150,7 +150,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'grid'
                   ? 'bg-[#8B5CF6] text-white'
-                  : 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200'
               }`}
             >
               <IconLayoutGrid stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
@@ -174,7 +174,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
           className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
             selectedCategory === 'all'
               ? 'border-[#8B5CF6] bg-[#8B5CF6] text-white'
-              : 'border-zinc-800 bg-[#111115] text-zinc-300 hover:border-zinc-700 hover:text-zinc-100'
+              : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111115] dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
           }`}
         >
           <span>All Tools</span>
@@ -195,7 +195,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 active
                   ? 'border-[#8B5CF6] bg-[#8B5CF6] text-white'
-                  : 'border-zinc-800 bg-[#111115] text-zinc-300 hover:border-zinc-700 hover:text-zinc-100'
+                  : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111115] dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-100'
               }`}
             >
               <CatIcon stroke={1.75} className="h-3.5 w-3.5 opacity-85" aria-hidden="true" />
@@ -208,9 +208,9 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
 
       {/* Empty search state */}
       {groupedCategories.length === 0 ? (
-        <div className="rounded-xl border border-zinc-800 bg-[#111115] p-12 text-center">
-          <p className="text-sm font-medium text-zinc-200">
-            No tools match "{query}"
+        <div className="rounded-xl border border-zinc-200 bg-white p-12 text-center shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+          <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            No tools match &quot;{query}&quot;
           </p>
           <button
             type="button"
@@ -218,9 +218,9 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
               setQuery('');
               setSelectedCategory('all');
             }}
-            className="mt-4 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+            className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            Reset Filters
+            Show All Tools
           </button>
         </div>
       ) : (
@@ -229,19 +229,19 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
             const CatIcon = getCategoryIcon(group.id);
             return (
               <section key={group.id} aria-labelledby={`cat-${group.id}`}>
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/70 pb-3">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800/70">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115] text-[#A855F7]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-[#7C3AED] shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:text-[#A855F7] dark:shadow-none">
                       <CatIcon stroke={1.75} className="h-6 w-6" aria-hidden="true" />
                     </div>
                     <div>
                       <h3
                         id={`cat-${group.id}`}
-                        className="font-display text-lg font-semibold text-zinc-100"
+                        className="font-display text-lg font-semibold text-zinc-900 dark:text-zinc-100"
                       >
                         {String(group.order).padStart(2, '0')}. {group.label}
                       </h3>
-                      <p className="text-xs text-zinc-400">{group.description}</p>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400">{group.description}</p>
                     </div>
                   </div>
                   <span className="font-mono-tabular text-xs text-zinc-500">
@@ -250,7 +250,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
                 </div>
 
                 {viewMode === 'list' ? (
-                  <div className="divide-y divide-zinc-800/75 overflow-hidden rounded-xl border border-zinc-800 bg-[#111115]">
+                  <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs dark:divide-zinc-800/75 dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
                     {group.tools.map((tool, idx) => {
                       const ToolIcon = getToolIcon(tool);
                       const isHovered = hoveredToolId === tool.id;
@@ -263,32 +263,32 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
                           onMouseLeave={() => setHoveredToolId(null)}
                           onFocus={() => setHoveredToolId(tool.id)}
                           onBlur={() => setHoveredToolId(null)}
-                          className="group relative flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B5CF6]"
+                          className="group relative flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-violet-50/50 dark:hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B5CF6]"
                         >
                           <div className="flex min-w-0 items-center gap-3.5">
-                            <span className="hidden w-6 shrink-0 font-mono-tabular text-[11px] text-zinc-600 sm:inline">
+                            <span className="hidden w-6 shrink-0 font-mono-tabular text-[11px] text-zinc-400 dark:text-zinc-600 sm:inline">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-[#09090B] text-zinc-400 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:text-[#A855F7]">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:bg-violet-50 group-hover:text-[#7C3AED] dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 dark:group-hover:bg-[#09090B] dark:group-hover:text-[#A855F7]">
                               <ToolIcon stroke={1.65} className="h-[22px] w-[22px]" aria-hidden="true" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-semibold text-zinc-100 group-hover:text-white truncate">
+                              <p className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white truncate">
                                 {tool.name}
                               </p>
-                              <p className="mt-0.5 text-xs text-zinc-400 truncate">
+                              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 truncate">
                                 {tool.description}
                               </p>
                             </div>
                           </div>
 
                           <div className="flex shrink-0 items-center gap-3">
-                            <span className="hidden md:inline text-xs font-medium text-zinc-500 transition-colors group-hover:text-zinc-300">
+                            <span className="hidden md:inline text-xs font-medium text-zinc-500 transition-colors group-hover:text-[#7C3AED] dark:group-hover:text-zinc-300">
                               Open
                             </span>
                             <IconArrowUpRight
                               stroke={1.75}
-                              className="h-4 w-4 text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A855F7]"
+                              className="h-4 w-4 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7C3AED] dark:text-zinc-500 dark:group-hover:text-[#A855F7]"
                               aria-hidden="true"
                             />
                           </div>
@@ -297,7 +297,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
                             <StrokeAccent
                               active
                               duration={0.38}
-                              strokeColor="#A855F7"
+                              strokeColor="#8B5CF6"
                               strokeWidth={1.75}
                               className="pointer-events-none absolute bottom-0.5 right-4 h-1.5 w-16"
                             />
@@ -320,24 +320,24 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
                           onMouseLeave={() => setHoveredToolId(null)}
                           onFocus={() => setHoveredToolId(tool.id)}
                           onBlur={() => setHoveredToolId(null)}
-                          className="group relative flex items-start gap-3.5 rounded-xl border border-zinc-800 bg-[#111115] p-4 text-left transition-colors duration-150 hover:border-[#8B5CF6]/60 hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6]"
+                          className="group relative flex items-start gap-3.5 rounded-xl border border-zinc-200 bg-white p-4 text-left shadow-2xs transition-colors duration-150 hover:border-[#8B5CF6]/60 hover:bg-violet-50/40 dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none dark:hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6]"
                         >
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#09090B] text-zinc-400 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:text-[#A855F7]">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:bg-violet-50 group-hover:text-[#7C3AED] dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 dark:group-hover:bg-[#09090B] dark:group-hover:text-[#A855F7]">
                             <ToolIcon stroke={1.65} className="h-6 w-6" aria-hidden="true" />
                           </div>
 
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-zinc-100 group-hover:text-white truncate">
+                              <span className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white truncate">
                                 {tool.name}
                               </span>
                               <IconArrowUpRight
                                 stroke={1.75}
-                                className="h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A855F7]"
+                                className="h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7C3AED] dark:text-zinc-500 dark:group-hover:text-[#A855F7]"
                                 aria-hidden="true"
                               />
                             </div>
-                            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
                               {tool.description}
                             </p>
                           </div>
@@ -346,7 +346,7 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
                             <StrokeAccent
                               active
                               duration={0.38}
-                              strokeColor="#A855F7"
+                              strokeColor="#8B5CF6"
                               strokeWidth={1.75}
                               className="pointer-events-none absolute bottom-1.5 right-4 h-1.5 w-16"
                             />

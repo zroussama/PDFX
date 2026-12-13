@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, Loader2, X } from 'lucide-react';
+import { IconAlertCircle, IconCircleCheck, IconLoader2, IconX } from '@tabler/icons-react';
 import type {
   ExecutionSummary,
   ImageMarginPreset,
@@ -51,11 +51,12 @@ import {
 } from './hooks/usePdfxSmoothScroll';
 
 const PRESET_STORAGE_KEY = 'pdfx_workflow_presets_v1';
+const THEME_STORAGE_KEY = 'pdfx_theme_v1';
 
 const DEFAULT_PRESETS: WorkflowPreset[] = [
   {
     id: 'preset-clean-share',
-    name: 'Clean Share (Strip Metadata)',
+    name: 'Private Share (Hide Author & Info)',
     stripMetadata: true,
     compressStreams: true,
     watermark: {
@@ -73,7 +74,7 @@ const DEFAULT_PRESETS: WorkflowPreset[] = [
   },
   {
     id: 'preset-draft-watermark',
-    name: 'Draft Review Watermark',
+    name: 'Draft Copy with Page Numbers',
     stripMetadata: false,
     compressStreams: true,
     watermark: {
@@ -102,7 +103,17 @@ function loadSavedPresets(): WorkflowPreset[] {
   }
 }
 
+function loadSavedTheme(): 'light' | 'dark' {
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    return raw === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(loadSavedTheme);
   const [activeTab, setActiveTab] = useState<Exclude<WorkspaceTab, 'tools'>>('organize');
   const [activeSection, setActiveSection] = useState<OnePageSectionId>('studio');
   const [catalogCategory, setCatalogCategory] = useState<ToolCategoryId | 'all'>('all');
@@ -114,36 +125,62 @@ export function App() {
 
   const [busy, setBusy] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [addedNotice, setAddedNotice] = useState<string | null>(null);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [courtExpanded, setCourtExpanded] = useState(false);
   const [shotHold, setShotHold] = useState(false);
+  const [highlightDocId, setHighlightDocId] = useState<string | null>(null);
+  const [highlightImageIds, setHighlightImageIds] = useState<string[]>([]);
   const [activeToolModal, setActiveToolModal] = useState<PdfxToolDefinition | null>(null);
 
   const globalFileInputRef = useRef<HTMLInputElement>(null);
   const smoothScopeRef = useRef<HTMLDivElement>(null);
   const usedDownloadNamesRef = useRef<Set<string>>(new Set());
   const shotHoldTimerRef = useRef<number | null>(null);
+  const scrollTimerRef = useRef<number | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
 
   usePdfxSmoothScroll(smoothScopeRef, {
     smooth: 0.85,
     effects: true,
-    refreshKey: `${activeTab}-${catalogCategory}-${docs.length}-${pages.length}-${images.length}-${runs.length}`,
+    refreshKey: `${activeTab}-${catalogCategory}-${docs.length}-${pages.length}-${images.length}-${runs.length}-${courtExpanded}-${shotHold}`,
   });
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const handleNavigateSection = useCallback((section: OnePageSectionId) => {
     setActiveSection(section);
     scrollToPdfxSection(section);
   }, []);
 
-  const handleOpenStudioTab = useCallback((tab: WorkspaceTab) => {
-    if (tab === 'tools') {
-      handleNavigateSection('all-tools');
-      return;
-    }
-    setActiveTab(tab);
-    setActiveSection('studio');
-    scrollToPdfxSection('studio');
-  }, [handleNavigateSection]);
+  const handleOpenStudioTab = useCallback(
+    (tab: WorkspaceTab) => {
+      if (tab === 'tools') {
+        handleNavigateSection('all-tools');
+        return;
+      }
+      setActiveTab(tab);
+      setActiveSection('studio');
+      scrollToPdfxSection('studio');
+    },
+    [handleNavigateSection],
+  );
 
   const handleLaunchTool = useCallback(
     (tool: PdfxToolDefinition) => {
@@ -156,21 +193,48 @@ export function App() {
     [handleOpenStudioTab],
   );
 
-  const holdCourtForShot = useCallback(() => {
+  const scrollToAddedFilesArea = useCallback((delayMs = 120) => {
+    if (scrollTimerRef.current !== null) {
+      window.clearTimeout(scrollTimerRef.current);
+    }
+    setActiveSection('studio');
+    scrollTimerRef.current = window.setTimeout(() => {
+      scrollToPdfxSection('studio-workspace', 92);
+    }, delayMs);
+  }, []);
+
+  const holdCourtForShot = useCallback((durationMs = 520) => {
     setShotHold(true);
     if (shotHoldTimerRef.current !== null) {
       window.clearTimeout(shotHoldTimerRef.current);
     }
     shotHoldTimerRef.current = window.setTimeout(() => {
       setShotHold(false);
-    }, 1150);
+    }, durationMs);
   }, []);
+
+  const flashAddedHighlight = useCallback(
+    (docId: string | null, imageIds: string[], noticeText: string) => {
+      setHighlightDocId(docId);
+      setHighlightImageIds(imageIds);
+      setAddedNotice(noticeText);
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = window.setTimeout(() => {
+        setHighlightDocId(null);
+        setHighlightImageIds([]);
+        setAddedNotice(null);
+      }, 3600);
+    },
+    [],
+  );
 
   useEffect(() => {
     return () => {
-      if (shotHoldTimerRef.current !== null) {
-        window.clearTimeout(shotHoldTimerRef.current);
-      }
+      if (shotHoldTimerRef.current !== null) window.clearTimeout(shotHoldTimerRef.current);
+      if (scrollTimerRef.current !== null) window.clearTimeout(scrollTimerRef.current);
+      if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
     };
   }, []);
 
@@ -225,11 +289,11 @@ export function App() {
     async (name: string, bytes: Uint8Array) => {
       const valid = await isValidPdfBytes(bytes);
       if (!valid) {
-        throw new Error(`"${name}" is not a valid PDF document.`);
+        throw new Error(`"${name}" does not look like a valid PDF file.`);
       }
 
       const inspected = await inspectAndRenderPdf(bytes, (done, total) => {
-        setStatusMessage(`Rendering ${name} (${done}/${total})...`);
+        setStatusMessage(`Opening ${name} (page ${done} of ${total})...`);
       });
 
       const docId = crypto.randomUUID();
@@ -257,6 +321,7 @@ export function App() {
 
       setDocs((prev) => [...prev, newDoc]);
       setPages((prev) => [...prev, ...newPages]);
+      return { docId, pageCount: inspected.pageCount };
     },
     [],
   );
@@ -264,12 +329,15 @@ export function App() {
   const handleFilesAccepted = useCallback(
     async (fileList: File[]) => {
       if (fileList.length === 0) return;
-      holdCourtForShot();
       setErrorBanner(null);
       setBusy(true);
 
       let addedPdfs = 0;
       let addedImgs = 0;
+      let lastPdfId: string | null = null;
+      let lastPdfName = '';
+      let lastPdfPages = 0;
+      const newImageIds: string[] = [];
       const errors: string[] = [];
 
       try {
@@ -285,21 +353,25 @@ export function App() {
 
           if (isPdf) {
             try {
-              setStatusMessage(`Loading ${file.name}...`);
+              setStatusMessage(`Opening ${file.name}...`);
               const buf = await file.arrayBuffer();
-              await ingestPdfBytes(file.name, new Uint8Array(buf));
+              const info = await ingestPdfBytes(file.name, new Uint8Array(buf));
+              lastPdfId = info.docId;
+              lastPdfName = file.name;
+              lastPdfPages = info.pageCount;
               addedPdfs++;
             } catch (err) {
               errors.push(
-                err instanceof Error ? err.message : `Failed to load ${file.name}.`,
+                err instanceof Error ? err.message : `Could not open ${file.name}.`,
               );
             }
           } else if (isImage) {
             try {
-              setStatusMessage(`Decoding ${file.name}...`);
+              setStatusMessage(`Preparing ${file.name}...`);
               const norm = await normalizeImageForPdf(file);
+              const imgId = crypto.randomUUID();
               const item: LoadedImageItem = {
-                id: crypto.randomUUID(),
+                id: imgId,
                 name: file.name,
                 mimeType: norm.mimeType,
                 size: norm.bytes.byteLength,
@@ -309,10 +381,11 @@ export function App() {
                 bytes: norm.bytes,
               };
               setImages((prev) => [...prev, item]);
+              newImageIds.push(imgId);
               addedImgs++;
             } catch (err) {
               errors.push(
-                err instanceof Error ? err.message : `Failed to decode ${file.name}.`,
+                err instanceof Error ? err.message : `Could not open ${file.name}.`,
               );
             }
           }
@@ -324,8 +397,21 @@ export function App() {
           setActiveTab('organize');
         }
 
+        if (addedPdfs > 0 || addedImgs > 0) {
+          setCourtExpanded(false);
+          holdCourtForShot(420);
+          const msg =
+            addedPdfs > 0
+              ? addedPdfs === 1
+                ? `Added "${lastPdfName}" (${lastPdfPages} ${lastPdfPages === 1 ? 'page' : 'pages'}) below.`
+                : `Added ${addedPdfs} PDF files below.`
+              : `Added ${addedImgs} ${addedImgs === 1 ? 'photo' : 'photos'} below.`;
+          flashAddedHighlight(lastPdfId, newImageIds, msg);
+          scrollToAddedFilesArea(460);
+        }
+
         if (addedPdfs === 0 && addedImgs === 0 && errors.length === 0) {
-          setErrorBanner('No supported PDF or image files (JPG, PNG, WebP) were found.');
+          setErrorBanner('Please choose PDF files or photos (JPG, PNG, or WebP).');
         } else if (errors.length > 0) {
           setErrorBanner(errors.join(' '));
         }
@@ -334,33 +420,57 @@ export function App() {
         setStatusMessage(null);
       }
     },
-    [activeTab, docs.length, ingestPdfBytes],
+    [
+      activeTab,
+      docs.length,
+      flashAddedHighlight,
+      holdCourtForShot,
+      ingestPdfBytes,
+      scrollToAddedFilesArea,
+    ],
   );
 
   const handleLoadSample = useCallback(async () => {
-    holdCourtForShot();
     setErrorBanner(null);
     setBusy(true);
-    setStatusMessage('Generating sample PDF in browser memory...');
+    setStatusMessage('Creating a sample 4-page PDF...');
     try {
       const sampleName =
         docs.length === 0
-          ? 'PDFX_Architecture_Brief.pdf'
-          : `PDFX_Sample_${docs.length + 1}.pdf`;
+          ? 'Sample_Document.pdf'
+          : `Sample_Document_${docs.length + 1}.pdf`;
       const sampleBytes = await createSamplePdfBytes(
         stripExtension(sampleName),
         4,
       );
-      await ingestPdfBytes(sampleName, sampleBytes);
+      const info = await ingestPdfBytes(sampleName, sampleBytes);
+      if (activeTab === 'images-to-pdf') {
+        setActiveTab('organize');
+      }
+      setCourtExpanded(false);
+      holdCourtForShot(420);
+      flashAddedHighlight(
+        info.docId,
+        [],
+        `Added "${sampleName}" (${info.pageCount} pages) below.`,
+      );
+      scrollToAddedFilesArea(460);
     } catch (err) {
       setErrorBanner(
-        err instanceof Error ? err.message : 'Unable to generate sample PDF.',
+        err instanceof Error ? err.message : 'Unable to create sample PDF.',
       );
     } finally {
       setBusy(false);
       setStatusMessage(null);
     }
-  }, [docs.length, ingestPdfBytes]);
+  }, [
+    activeTab,
+    docs.length,
+    flashAddedHighlight,
+    holdCourtForShot,
+    ingestPdfBytes,
+    scrollToAddedFilesArea,
+  ]);
 
   // Page Organizer handlers
   const handleSelectAll = () =>
@@ -440,6 +550,7 @@ export function App() {
   const handleClearWorkspace = () => {
     setDocs([]);
     setPages([]);
+    setAddedNotice(null);
     setErrorBanner(null);
   };
 
@@ -449,7 +560,7 @@ export function App() {
 
     setErrorBanner(null);
     setBusy(true);
-    setStatusMessage('Building PDF in Web Worker...');
+    setStatusMessage('Creating your PDF...');
 
     try {
       const docIdsNeeded = new Set(targetPages.map((p) => p.docId));
@@ -478,7 +589,7 @@ export function App() {
       const outName = selectedOnly ? `${base}_extracted.pdf` : `${base}_edited.pdf`;
 
       recordAndDownload(
-        selectedOnly ? 'Extract Selected Pages' : 'Export Organized PDF',
+        selectedOnly ? 'Saved Selected Pages' : 'Saved Edited PDF',
         res.bytes,
         outName,
         'application/pdf',
@@ -506,7 +617,6 @@ export function App() {
     const startedAt = performance.now();
 
     try {
-      // Group target pages by docId while preserving global output ordering
       const exportedFiles: Array<{ filename: string; bytes: Uint8Array; mimeType: string }> =
         [];
       const usedNames = new Set<string>();
@@ -516,7 +626,7 @@ export function App() {
         const doc = docs.find((d) => d.id === p.docId);
         if (!doc) continue;
 
-        setStatusMessage(`Rasterizing page ${i + 1} of ${targetPages.length}...`);
+        setStatusMessage(`Saving page ${i + 1} of ${targetPages.length} as photo...`);
         const rendered = await renderPdfPagesToImageFiles(
           doc.bytes,
           [p.sourcePageIndex],
@@ -538,7 +648,7 @@ export function App() {
       if (exportedFiles.length === 1) {
         const single = exportedFiles[0];
         recordAndDownload(
-          'Export Page as Image',
+          'Saved Page as Photo',
           single.bytes,
           single.filename,
           single.mimeType,
@@ -547,14 +657,14 @@ export function App() {
           1,
         );
       } else if (exportedFiles.length > 1) {
-        setStatusMessage('Bundling ZIP archive in Web Worker...');
+        setStatusMessage('Preparing ZIP download...');
         const zipRes = await pdfWorkerClient.execute({
           type: 'BUNDLE_ZIP',
           files: exportedFiles.map((f) => ({ filename: f.filename, bytes: f.bytes })),
         });
         const base = docs[0] ? stripExtension(docs[0].name) : 'pdfx_pages';
         recordAndDownload(
-          `Export ${exportedFiles.length} Pages as Images`,
+          `Saved ${exportedFiles.length} Pages as Photos`,
           zipRes.bytes,
           `${base}_images.zip`,
           'application/zip',
@@ -565,7 +675,7 @@ export function App() {
       }
     } catch (err) {
       setErrorBanner(
-        err instanceof Error ? err.message : 'Failed to render pages to images.',
+        err instanceof Error ? err.message : 'Failed to save pages as photos.',
       );
     } finally {
       setBusy(false);
@@ -594,7 +704,7 @@ export function App() {
     if (docs.length === 0) return;
     setErrorBanner(null);
     setBusy(true);
-    setStatusMessage('Merging PDFs in Web Worker...');
+    setStatusMessage('Combining your PDF files...');
 
     try {
       const inputBytes = docs.reduce((s, d) => s + d.size, 0);
@@ -611,7 +721,7 @@ export function App() {
 
       const base = stripExtension(docs[0].name);
       recordAndDownload(
-        interleave ? 'Interleave Merge PDFs' : 'Merge PDFs',
+        interleave ? 'Combined PDFs (Alternating)' : 'Combined PDFs',
         res.bytes,
         `${base}_merged.pdf`,
         'application/pdf',
@@ -619,7 +729,7 @@ export function App() {
         res.durationMs,
       );
     } catch (err) {
-      setErrorBanner(err instanceof Error ? err.message : 'PDF merge failed.');
+      setErrorBanner(err instanceof Error ? err.message : 'Could not combine PDFs.');
     } finally {
       setBusy(false);
       setStatusMessage(null);
@@ -632,7 +742,7 @@ export function App() {
 
     setErrorBanner(null);
     setBusy(true);
-    setStatusMessage('Splitting PDF in Web Worker...');
+    setStatusMessage('Splitting your PDF...');
 
     try {
       const base = stripExtension(doc.name);
@@ -649,7 +759,7 @@ export function App() {
 
       const isZip = groups.length > 1;
       recordAndDownload(
-        isZip ? `Split PDF (${groups.length} parts)` : 'Extract Page Range',
+        isZip ? `Split PDF (${groups.length} files)` : 'Extracted Pages',
         res.bytes,
         isZip ? `${base}_split.zip` : `${base}_extracted.pdf`,
         isZip ? 'application/zip' : 'application/pdf',
@@ -658,7 +768,7 @@ export function App() {
         groups.length,
       );
     } catch (err) {
-      setErrorBanner(err instanceof Error ? err.message : 'PDF split failed.');
+      setErrorBanner(err instanceof Error ? err.message : 'Could not split PDF.');
     } finally {
       setBusy(false);
       setStatusMessage(null);
@@ -698,7 +808,7 @@ export function App() {
     if (images.length === 0) return;
     setErrorBanner(null);
     setBusy(true);
-    setStatusMessage('Encoding images into PDF...');
+    setStatusMessage('Creating PDF from your photos...');
 
     try {
       const inputBytes = images.reduce((s, i) => s + i.size, 0);
@@ -716,7 +826,7 @@ export function App() {
 
       const base = stripExtension(images[0].name);
       recordAndDownload(
-        `Images to PDF (${images.length} images)`,
+        `Photos to PDF (${images.length} photos)`,
         res.bytes,
         `${base}_bundle.pdf`,
         'application/pdf',
@@ -725,7 +835,7 @@ export function App() {
       );
     } catch (err) {
       setErrorBanner(
-        err instanceof Error ? err.message : 'Image-to-PDF conversion failed.',
+        err instanceof Error ? err.message : 'Could not create PDF from photos.',
       );
     } finally {
       setBusy(false);
@@ -762,7 +872,7 @@ export function App() {
           docs.find((d) => d.id === options.rasterDocId) ?? docs[0];
         if (!targetDoc) return;
 
-        setStatusMessage(`Re-compressing ${targetDoc.name}...`);
+        setStatusMessage(`Shrinking ${targetDoc.name}...`);
         const startedAt = performance.now();
         const rasterPages = await rasterCompressPdfPages(
           targetDoc.bytes,
@@ -778,7 +888,7 @@ export function App() {
 
         const base = stripExtension(targetDoc.name);
         recordAndDownload(
-          'Raster Re-Compress PDF',
+          'Compressed PDF',
           res.bytes,
           `${base}_compressed.pdf`,
           'application/pdf',
@@ -786,7 +896,7 @@ export function App() {
           performance.now() - startedAt,
         );
       } else {
-        setStatusMessage('Running lossless optimization pipeline...');
+        setStatusMessage('Updating your PDF...');
         const docIdsNeeded = new Set(pages.map((p) => p.docId));
         const relevantDocs = docs
           .filter((d) => docIdsNeeded.has(d.id))
@@ -814,9 +924,9 @@ export function App() {
 
         const base = docs[0] ? stripExtension(docs[0].name) : 'pdfx_optimized';
         recordAndDownload(
-          'Optimize & Pipeline Export',
+          'Finished PDF',
           res.bytes,
-          `${base}_optimized.pdf`,
+          `${base}_finished.pdf`,
           'application/pdf',
           inputBytes,
           res.durationMs,
@@ -824,7 +934,7 @@ export function App() {
       }
     } catch (err) {
       setErrorBanner(
-        err instanceof Error ? err.message : 'Optimization pipeline failed.',
+        err instanceof Error ? err.message : 'Could not update your PDF.',
       );
     } finally {
       setBusy(false);
@@ -842,7 +952,7 @@ export function App() {
     images.reduce((sum, i) => sum + i.size, 0);
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#E4E4E7]">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-[#09090B] dark:text-[#E4E4E7]">
       <input
         ref={globalFileInputRef}
         type="file"
@@ -858,6 +968,8 @@ export function App() {
       />
 
       <TopBar
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         activeSection={activeSection}
         onNavigateSection={handleNavigateSection}
         onTriggerAddFiles={() => globalFileInputRef.current?.click()}
@@ -874,36 +986,36 @@ export function App() {
               onBrowseFiles={() => globalFileInputRef.current?.click()}
             />
 
-            {/* Interactive PDFX Studio */}
+            {/* Simple Guided PDF Workspace */}
             <section
               id="studio"
               aria-labelledby="studio-heading"
-              className="mt-6 border-t border-zinc-800/70 pt-12"
+              className="mt-6 border-t border-zinc-200 pt-12 dark:border-zinc-800/70"
             >
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <h2
                     id="studio-heading"
-                    className="font-display text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl"
+                    className="font-display text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-3xl"
                   >
-                    Interactive PDF Studio
+                    Your PDF Workspace
                   </h2>
-                  <p className="mt-1 text-xs sm:text-sm text-zinc-400">
-                    Drop files onto the backboard or pick a live workspace below.
+                  <p className="mt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+                    1. Add your files  ·  2. Pick what you want to do  ·  3. Download your PDF
                   </p>
                 </div>
 
                 <div
                   role="tablist"
-                  aria-label="Studio modes"
-                  className="flex flex-wrap items-center gap-1 rounded-xl border border-zinc-800 bg-[#111115] p-1"
+                  aria-label="Workspace tasks"
+                  className="flex flex-wrap items-center gap-1 rounded-xl border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-[#111115]"
                 >
                   {(
                     [
-                      { id: 'organize', label: 'Organize' },
+                      { id: 'organize', label: 'Edit Pages' },
                       { id: 'merge-split', label: 'Merge & Split' },
-                      { id: 'images-to-pdf', label: 'Images to PDF' },
-                      { id: 'optimize', label: 'Optimize' },
+                      { id: 'images-to-pdf', label: 'Photos to PDF' },
+                      { id: 'optimize', label: 'Compress & Finish' },
                     ] as const
                   ).map((tab) => {
                     const active = activeTab === tab.id;
@@ -916,8 +1028,8 @@ export function App() {
                         onClick={() => setActiveTab(tab.id)}
                         className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                           active
-                            ? 'bg-[#8B5CF6] text-white'
-                            : 'text-zinc-400 hover:text-zinc-100'
+                            ? 'bg-[#8B5CF6] text-white shadow-2xs'
+                            : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100'
                         }`}
                       >
                         {tab.label}
@@ -931,19 +1043,19 @@ export function App() {
               {errorBanner && (
                 <div
                   role="alert"
-                  className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-red-900/70 bg-red-950/30 px-4 py-3 text-xs text-red-200"
+                  className="mb-6 flex items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700 dark:border-red-900/70 dark:bg-red-950/30 dark:text-red-200"
                 >
                   <div className="flex items-center gap-2.5">
-                    <AlertCircle className="h-4 w-4 text-red-400 shrink-0" aria-hidden="true" />
+                    <IconAlertCircle stroke={1.85} className="h-4 w-4 text-red-500 shrink-0" aria-hidden="true" />
                     <span>{errorBanner}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setErrorBanner(null)}
                     aria-label="Dismiss error"
-                    className="rounded p-1 text-red-300 hover:bg-red-900/40"
+                    className="rounded p-1 text-red-500 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-900/40"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <IconX stroke={1.85} className="h-3.5 w-3.5" />
                   </button>
                 </div>
               )}
@@ -952,9 +1064,9 @@ export function App() {
               {busy && statusMessage && (
                 <div
                   aria-live="polite"
-                  className="mb-6 flex items-center gap-3 rounded-xl border border-[#8B5CF6]/40 bg-[#161322] px-4 py-3 text-xs font-medium text-zinc-100"
+                  className="mb-6 flex items-center gap-3 rounded-xl border border-[#8B5CF6]/40 bg-violet-50 px-4 py-3 text-xs font-medium text-zinc-900 dark:bg-[#161322] dark:text-zinc-100"
                 >
-                  <Loader2 className="h-4 w-4 animate-spin text-[#A855F7]" aria-hidden="true" />
+                  <IconLoader2 stroke={1.85} className="h-4 w-4 animate-spin text-[#7C3AED] dark:text-[#A855F7]" aria-hidden="true" />
                   <span>{statusMessage}</span>
                 </div>
               )}
@@ -962,6 +1074,7 @@ export function App() {
               {/* Backboard Dropzone */}
               <div className="mb-8">
                 <Dropzone
+                  theme={theme}
                   compact={showCompactDropzone}
                   canCollapse={hasWorkspaceFiles}
                   onToggleCompact={() => setCourtExpanded((prev) => !prev)}
@@ -971,73 +1084,100 @@ export function App() {
                   onLoadSample={handleLoadSample}
                   acceptLabel={
                     activeTab === 'images-to-pdf'
-                      ? 'JPG, PNG, or WebP images'
-                      : 'PDFs, images (JPG, PNG, WebP), or folders'
+                      ? 'JPG, PNG, or WebP photos'
+                      : 'PDFs or photos (JPG, PNG, WebP)'
                   }
                 />
               </div>
 
-              {/* Active Studio Workspace */}
-              {activeTab === 'organize' && (docs.length > 0 || pages.length > 0) && (
-                <OrganizeView
-                  docs={docs}
-                  pages={pages}
-                  latestRun={runs[0]}
-                  busy={busy}
-                  onSelectAll={handleSelectAll}
-                  onClearSelection={handleClearSelection}
-                  onSelectPattern={handleSelectPattern}
-                  onTogglePageSelect={handleTogglePageSelect}
-                  onRotatePage={handleRotatePage}
-                  onRotateSelected={handleRotateSelected}
-                  onDuplicatePage={handleDuplicatePage}
-                  onDeletePage={handleDeletePage}
-                  onDeleteSelected={handleDeleteSelected}
-                  onReorderPages={handleReorderPages}
-                  onExportOrganizedPdf={handleExportOrganizedPdf}
-                  onExportPagesAsImages={handleExportPagesAsImages}
-                  onClearWorkspace={handleClearWorkspace}
-                />
-              )}
+              {/* Scroll Target: Where Newly Added Files Appear */}
+              <div id="studio-workspace" className="scroll-mt-24">
+                {addedNotice && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200"
+                  >
+                    <div className="flex items-center gap-2">
+                      <IconCircleCheck stroke={1.85} className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                      <span>{addedNotice}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setAddedNotice(null)}
+                      aria-label="Dismiss notice"
+                      className="rounded p-1 text-emerald-600 hover:bg-emerald-100 dark:text-emerald-300 dark:hover:bg-emerald-900/40"
+                    >
+                      <IconX stroke={1.85} className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
 
-              {activeTab === 'merge-split' && (
-                <MergeSplitView
-                  docs={docs}
-                  busy={busy}
-                  onMoveDoc={handleMoveDoc}
-                  onRemoveDoc={handleRemoveDoc}
-                  onMergeDocs={handleMergeDocs}
-                  onSplitDoc={handleSplitDoc}
-                  onLoadSample={handleLoadSample}
-                />
-              )}
+                {activeTab === 'organize' &&
+                  (docs.length > 0 || pages.length > 0 ? (
+                    <OrganizeView
+                      docs={docs}
+                      pages={pages}
+                      latestRun={runs[0]}
+                      highlightDocId={highlightDocId}
+                      busy={busy}
+                      onSelectAll={handleSelectAll}
+                      onClearSelection={handleClearSelection}
+                      onSelectPattern={handleSelectPattern}
+                      onTogglePageSelect={handleTogglePageSelect}
+                      onRotatePage={handleRotatePage}
+                      onRotateSelected={handleRotateSelected}
+                      onDuplicatePage={handleDuplicatePage}
+                      onDeletePage={handleDeletePage}
+                      onDeleteSelected={handleDeleteSelected}
+                      onReorderPages={handleReorderPages}
+                      onExportOrganizedPdf={handleExportOrganizedPdf}
+                      onExportPagesAsImages={handleExportPagesAsImages}
+                      onClearWorkspace={handleClearWorkspace}
+                    />
+                  ) : null)}
 
-              {activeTab === 'images-to-pdf' && (
-                <ImagesToPdfView
-                  images={images}
-                  busy={busy}
-                  onAddImagesClick={() => globalFileInputRef.current?.click()}
-                  onMoveImage={handleMoveImage}
-                  onRemoveImage={handleRemoveImage}
-                  onClearImages={handleClearImages}
-                  onBuildPdf={handleBuildImagesPdf}
-                />
-              )}
+                {activeTab === 'merge-split' && (
+                  <MergeSplitView
+                    docs={docs}
+                    highlightDocId={highlightDocId}
+                    busy={busy}
+                    onMoveDoc={handleMoveDoc}
+                    onRemoveDoc={handleRemoveDoc}
+                    onMergeDocs={handleMergeDocs}
+                    onSplitDoc={handleSplitDoc}
+                    onLoadSample={handleLoadSample}
+                  />
+                )}
 
-              {activeTab === 'optimize' && (
-                <OptimizeView
-                  docs={docs}
-                  pageCount={pages.length}
-                  busy={busy}
-                  presets={presets}
-                  onSavePreset={handleSavePreset}
-                  onDeletePreset={handleDeletePreset}
-                  onRunOptimize={handleRunOptimize}
-                  onLoadSample={handleLoadSample}
-                />
-              )}
+                {activeTab === 'images-to-pdf' && (
+                  <ImagesToPdfView
+                    images={images}
+                    highlightImageIds={highlightImageIds}
+                    busy={busy}
+                    onAddImagesClick={() => globalFileInputRef.current?.click()}
+                    onMoveImage={handleMoveImage}
+                    onRemoveImage={handleRemoveImage}
+                    onClearImages={handleClearImages}
+                    onBuildPdf={handleBuildImagesPdf}
+                  />
+                )}
 
-              {/* Real Measured Worker Export History */}
+                {activeTab === 'optimize' && (
+                  <OptimizeView
+                    docs={docs}
+                    pageCount={pages.length}
+                    busy={busy}
+                    presets={presets}
+                    onSavePreset={handleSavePreset}
+                    onDeletePreset={handleDeletePreset}
+                    onRunOptimize={handleRunOptimize}
+                    onLoadSample={handleLoadSample}
+                  />
+                )}
+              </div>
+
+              {/* Ready Downloads */}
               <ExecutionHistory runs={runs} />
             </section>
 
@@ -1064,7 +1204,7 @@ export function App() {
             {/* Full Searchable Tools Directory */}
             <section
               id="all-tools"
-              className="mt-14 border-t border-zinc-800/70 pt-14"
+              className="mt-14 border-t border-zinc-200 pt-14 dark:border-zinc-800/70"
             >
               <ToolsCatalogView
                 selectedCategory={catalogCategory}
@@ -1075,6 +1215,8 @@ export function App() {
 
             {/* Quantitative Proof Strip & Footer */}
             <TrustMetricsAndFooter
+              theme={theme}
+              onToggleTheme={handleToggleTheme}
               onOpenStudioTab={handleOpenStudioTab}
               onScrollToSection={handleNavigateSection}
             />

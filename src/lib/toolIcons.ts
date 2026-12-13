@@ -149,7 +149,6 @@ const TOOL_ICON_MAP: Record<string, TablerToolIcon> = {
   'epub-to-pdf': IconBook2,
   'mobi-to-pdf': IconBook2,
   'markdown-to-pdf': IconMarkdown,
-  'markdown-to-excel': IconFileTypeXls,
   'email-to-pdf': IconMail,
   'cbz-to-pdf': IconFileTypeZip,
   'djvu-to-pdf': IconFileCode2,
@@ -168,8 +167,6 @@ const TOOL_ICON_MAP: Record<string, TablerToolIcon> = {
   'extract-images': IconPhotoScan,
   'pdf-to-pdfa': IconFileCertificate,
   'extract-tables': IconTable,
-  'pdf-to-markdown': IconMarkdown,
-  'image-to-markdown': IconPhotoScan,
 
   // Optimize & Repair
   'compress-pdf': IconBolt,

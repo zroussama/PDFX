@@ -1,5 +1,5 @@
 import React from 'react';
-import { IconPlus } from '@tabler/icons-react';
+import { IconMoon, IconPlus, IconSun } from '@tabler/icons-react';
 
 export type OnePageSectionId =
   | 'top'
@@ -10,13 +10,15 @@ export type OnePageSectionId =
   | 'privacy';
 
 interface TopBarProps {
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
   activeSection: OnePageSectionId;
   onNavigateSection: (section: OnePageSectionId) => void;
   onTriggerAddFiles: () => void;
 }
 
 const NAV_ITEMS: Array<{ id: OnePageSectionId; label: string }> = [
-  { id: 'studio', label: 'Studio' },
+  { id: 'studio', label: 'Workspace' },
   { id: 'popular', label: 'Popular' },
   { id: 'categories', label: 'Categories' },
   { id: 'all-tools', label: 'All Tools' },
@@ -24,12 +26,14 @@ const NAV_ITEMS: Array<{ id: OnePageSectionId; label: string }> = [
 ];
 
 export const TopBar: React.FC<TopBarProps> = ({
+  theme,
+  onToggleTheme,
   activeSection,
   onNavigateSection,
   onTriggerAddFiles,
 }) => {
   return (
-    <header className="fixed top-0 inset-x-0 z-30 border-b border-zinc-800/80 bg-[#09090B]/90 backdrop-blur-md">
+    <header className="fixed top-0 inset-x-0 z-30 border-b border-zinc-200 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#09090B]/90">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6">
         {/* Zone 1: Horizontal brand logo */}
         <button
@@ -39,7 +43,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B5CF6]"
         >
           <img
-            src="/dark_horiz_fit.png"
+            src={theme === 'dark' ? '/dark_horiz_fit.png' : '/white_horiz_fit.png'}
             alt="PDFX"
             className="h-8 sm:h-9 w-auto object-contain shrink-0"
           />
@@ -59,8 +63,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                 onClick={() => onNavigateSection(item.id)}
                 className={`relative py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B5CF6] ${
                   active
-                    ? 'text-zinc-100'
-                    : 'text-zinc-400 hover:text-zinc-200'
+                    ? 'text-zinc-950 dark:text-zinc-100'
+                    : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
                 {item.label}
@@ -75,8 +79,22 @@ export const TopBar: React.FC<TopBarProps> = ({
           })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
-        <div className="shrink-0">
+        {/* Zone 3: Theme switch + primary Add Files action */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to White theme' : 'Switch to Dark theme'}
+            title={theme === 'dark' ? 'Switch to White theme' : 'Switch to Dark theme'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111115] dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-white shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6]"
+          >
+            {theme === 'dark' ? (
+              <IconSun stroke={1.85} className="h-4 w-4 text-amber-400" aria-hidden="true" />
+            ) : (
+              <IconMoon stroke={1.85} className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onTriggerAddFiles}

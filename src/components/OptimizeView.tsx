@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Sliders,
-  Download,
-  BookmarkPlus,
-  Trash2,
-  ShieldCheck,
-} from 'lucide-react';
+  IconAdjustmentsHorizontal,
+  IconBookmarkPlus,
+  IconDownload,
+  IconShieldCheck,
+  IconTrash,
+} from '@tabler/icons-react';
 import type {
   LoadedPdfDoc,
   PageNumberOptions,
@@ -49,8 +49,8 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
 
   const [mode, setMode] = useState<'lossless' | 'raster'>('lossless');
   const [rasterDocId, setRasterDocId] = useState<string>('');
-  const [rasterScale, setRasterScale] = useState<number>(1.3);
-  const [rasterQuality, setRasterQuality] = useState<number>(0.72);
+  const [rasterScale, setRasterScale] = useState<number>(1.25);
+  const [rasterQuality, setRasterQuality] = useState<number>(0.7);
 
   const [watermark, setWatermark] = useState<WatermarkOptions>({
     enabled: false,
@@ -107,20 +107,19 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
 
   if (docs.length === 0) {
     return (
-      <div className="rounded-xl border border-zinc-800 bg-[#111115] p-10 text-center">
-        <p className="text-sm font-medium text-zinc-200">
-          No PDF documents loaded for optimization
+      <div className="rounded-xl border border-zinc-200 bg-white p-10 text-center shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+        <p className="text-sm font-medium text-zinc-900 dark:text-zinc-200">
+          Add a PDF file above to shrink or finish it
         </p>
-        <p className="mt-1.5 text-xs text-zinc-400">
-          Load a PDF document to compress, edit or strip metadata, add watermarks,
-          and insert page numbers.
+        <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+          Reduce file size, add page numbers, stamp a watermark, or remove private document details.
         </p>
         <button
           type="button"
           onClick={onLoadSample}
           className="mt-5 rounded-lg bg-[#8B5CF6] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#7C3AED]"
         >
-          Load Sample PDF
+          Try Sample PDF
         </button>
       </div>
     );
@@ -128,21 +127,21 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 items-start">
-      {/* Left 2 Columns: Compression, Watermark, Page Numbers, Metadata */}
+      {/* Left 2 Columns */}
       <div className="space-y-6 lg:col-span-2">
         {/* Compression Mode */}
-        <section className="rounded-xl border border-zinc-800 bg-[#111115] p-6">
-          <div className="flex items-center justify-between gap-4 border-b border-zinc-800/80 pb-4">
+        <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+          <div className="flex items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800/80">
             <div>
-              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-zinc-100">
-                <Sliders className="h-4 w-4 text-[#A855F7]" aria-hidden="true" />
-                <span>Compression & Rebuild</span>
+              <h2 className="flex items-center gap-2 font-display text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                <IconAdjustmentsHorizontal stroke={1.75} className="h-4 w-4 text-[#7C3AED] dark:text-[#A855F7]" aria-hidden="true" />
+                <span>File Size &amp; Quality</span>
               </h2>
-              <p className="mt-1 text-xs text-zinc-400">
-                Choose lossless object-stream packing or raster downsampling for image-heavy scans.
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                Choose crisp text quality or stronger size reduction for scanned documents.
               </p>
             </div>
-            <span className="font-mono-tabular text-xs text-zinc-400">
+            <span className="font-mono-tabular text-xs text-zinc-500 dark:text-zinc-400">
               {pageCount} {pageCount === 1 ? 'page' : 'pages'}
             </span>
           </div>
@@ -153,15 +152,15 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
               onClick={() => setMode('lossless')}
               className={`rounded-lg border p-4 text-left transition-colors ${
                 mode === 'lossless'
-                  ? 'border-[#8B5CF6] bg-[#161322]'
-                  : 'border-zinc-800 bg-[#09090B] hover:border-zinc-700'
+                  ? 'border-[#8B5CF6] bg-violet-50/70 dark:bg-[#161322]'
+                  : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#09090B] dark:hover:border-zinc-700'
               }`}
             >
-              <p className="text-sm font-semibold text-zinc-100">
-                Lossless Object Streams
+              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Keep Text Crisp
               </p>
-              <p className="mt-1 text-xs text-zinc-400">
-                Preserves vector text, fonts, watermarks, and page numbers across your organized workspace.
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                Best for reports, contracts, and forms. Keeps text sharp and supports watermarks &amp; page numbers.
               </p>
             </button>
 
@@ -170,33 +169,33 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
               onClick={() => setMode('raster')}
               className={`rounded-lg border p-4 text-left transition-colors ${
                 mode === 'raster'
-                  ? 'border-[#8B5CF6] bg-[#161322]'
-                  : 'border-zinc-800 bg-[#09090B] hover:border-zinc-700'
+                  ? 'border-[#8B5CF6] bg-violet-50/70 dark:bg-[#161322]'
+                  : 'border-zinc-200 bg-zinc-50 hover:border-zinc-300 dark:border-zinc-800 dark:bg-[#09090B] dark:hover:border-zinc-700'
               }`}
             >
-              <p className="text-sm font-semibold text-zinc-100">
-                Rasterize & Re-Compress
+              <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                Make File Smaller
               </p>
-              <p className="mt-1 text-xs text-zinc-400">
-                Re-encodes pages as compressed JPEG streams to shrink heavy scanned documents.
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+                Best for large scanned PDFs or photo documents that need a smaller file size for email.
               </p>
             </button>
           </div>
 
           {mode === 'raster' && (
-            <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-zinc-800/80 bg-[#09090B] p-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-3 dark:border-zinc-800/80 dark:bg-[#09090B]">
               <div>
                 <label
                   htmlFor="raster-doc"
-                  className="block text-xs font-medium text-zinc-400 mb-1.5"
+                  className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                 >
-                  Target Document
+                  Choose File
                 </label>
                 <select
                   id="raster-doc"
                   value={rasterDocId || primaryDoc?.id || ''}
                   onChange={(e) => setRasterDocId(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                 >
                   {docs.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -209,10 +208,10 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
               <div>
                 <label
                   htmlFor="raster-scale"
-                  className="flex justify-between text-xs font-medium text-zinc-400 mb-1.5"
+                  className="flex justify-between text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                 >
-                  <span>Render Scale</span>
-                  <span className="font-mono-tabular text-zinc-200">{rasterScale}x</span>
+                  <span>Page Sharpness</span>
+                  <span className="font-mono-tabular text-zinc-800 dark:text-zinc-200">{rasterScale}x</span>
                 </label>
                 <input
                   id="raster-scale"
@@ -229,10 +228,10 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
               <div>
                 <label
                   htmlFor="raster-quality"
-                  className="flex justify-between text-xs font-medium text-zinc-400 mb-1.5"
+                  className="flex justify-between text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                 >
-                  <span>JPEG Quality</span>
-                  <span className="font-mono-tabular text-zinc-200">
+                  <span>Image Quality</span>
+                  <span className="font-mono-tabular text-zinc-800 dark:text-zinc-200">
                     {Math.round(rasterQuality * 100)}%
                   </span>
                 </label>
@@ -253,18 +252,18 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
 
         {/* Watermark & Page Numbers */}
         {mode === 'lossless' && (
-          <section className="rounded-xl border border-zinc-800 bg-[#111115] p-6 space-y-6">
+          <section className="rounded-xl border border-zinc-200 bg-white p-6 space-y-6 shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
             <div>
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    Diagonal Watermark
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    Add Watermark
                   </h3>
-                  <p className="text-xs text-zinc-400">
-                    Stamp deterministic vector text across every exported page.
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    Place faint diagonal text (like &quot;CONFIDENTIAL&quot; or &quot;DRAFT&quot;) on every page.
                   </p>
                 </div>
-                <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={watermark.enabled}
@@ -273,16 +272,16 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                     }
                     className="h-4 w-4 accent-[#8B5CF6]"
                   />
-                  <span>Enable</span>
+                  <span>Turn On</span>
                 </label>
               </div>
 
               {watermark.enabled && (
-                <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-zinc-800/80 bg-[#09090B] p-4 sm:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-3 dark:border-zinc-800/80 dark:bg-[#09090B]">
                   <div className="sm:col-span-3">
                     <label
                       htmlFor="wm-text"
-                      className="block text-xs font-medium text-zinc-400 mb-1.5"
+                      className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5"
                     >
                       Watermark Text
                     </label>
@@ -293,13 +292,13 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                       onChange={(e) =>
                         setWatermark((w) => ({ ...w, text: e.target.value }))
                       }
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 focus:border-[#8B5CF6] focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                     />
                   </div>
                   <div>
-                    <label className="flex justify-between text-xs text-zinc-400 mb-1.5">
-                      <span>Opacity</span>
-                      <span className="font-mono-tabular text-zinc-200">
+                    <label className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      <span>Transparency</span>
+                      <span className="font-mono-tabular text-zinc-800 dark:text-zinc-200">
                         {Math.round(watermark.opacity * 100)}%
                       </span>
                     </label>
@@ -316,10 +315,10 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="flex justify-between text-xs text-zinc-400 mb-1.5">
-                      <span>Font Size</span>
-                      <span className="font-mono-tabular text-zinc-200">
-                        {watermark.fontSize} pt
+                    <label className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      <span>Text Size</span>
+                      <span className="font-mono-tabular text-zinc-800 dark:text-zinc-200">
+                        {watermark.fontSize}
                       </span>
                     </label>
                     <input
@@ -335,9 +334,9 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="flex justify-between text-xs text-zinc-400 mb-1.5">
-                      <span>Angle</span>
-                      <span className="font-mono-tabular text-zinc-200">
+                    <label className="flex justify-between text-xs text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      <span>Tilt Angle</span>
+                      <span className="font-mono-tabular text-zinc-800 dark:text-zinc-200">
                         {watermark.rotation}°
                       </span>
                     </label>
@@ -357,17 +356,17 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
               )}
             </div>
 
-            <div className="border-t border-zinc-800/80 pt-5">
+            <div className="border-t border-zinc-200 pt-5 dark:border-zinc-800/80">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-zinc-100">
-                    Page Numbers
+                  <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                    Add Page Numbers
                   </h3>
-                  <p className="text-xs text-zinc-400">
-                    Insert crisp running page numbers onto exported sheets.
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    Number every page automatically at the top or bottom.
                   </p>
                 </div>
-                <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={pageNumbers.enabled}
@@ -376,15 +375,15 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                     }
                     className="h-4 w-4 accent-[#8B5CF6]"
                   />
-                  <span>Enable</span>
+                  <span>Turn On</span>
                 </label>
               </div>
 
               {pageNumbers.enabled && (
-                <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-zinc-800/80 bg-[#09090B] p-4 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-1 gap-4 rounded-lg border border-zinc-200 bg-zinc-50 p-4 sm:grid-cols-2 dark:border-zinc-800/80 dark:bg-[#09090B]">
                   <div>
-                    <span className="block text-xs font-medium text-zinc-400 mb-1.5">
-                      Format
+                    <span className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Number Style
                     </span>
                     <select
                       value={pageNumbers.format}
@@ -394,7 +393,7 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                           format: e.target.value as PageNumberOptions['format'],
                         }))
                       }
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 focus:border-[#8B5CF6] focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                     >
                       <option value="page-x-of-y">Page 1 of N</option>
                       <option value="x-slash-y">1 / N</option>
@@ -402,8 +401,8 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                     </select>
                   </div>
                   <div>
-                    <span className="block text-xs font-medium text-zinc-400 mb-1.5">
-                      Position
+                    <span className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1.5">
+                      Placement
                     </span>
                     <select
                       value={pageNumbers.position}
@@ -413,7 +412,7 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                           position: e.target.value as PageNumberOptions['position'],
                         }))
                       }
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 focus:border-[#8B5CF6] focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                     >
                       <option value="bottom-center">Bottom Center</option>
                       <option value="bottom-right">Bottom Right</option>
@@ -427,26 +426,26 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
         )}
 
         {/* Metadata Cleanup */}
-        <section className="rounded-xl border border-zinc-800 bg-[#111115] p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-4">
+        <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4 dark:border-zinc-800/80">
             <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-                <ShieldCheck className="h-4 w-4 text-[#A855F7]" aria-hidden="true" />
-                <span>Document Metadata</span>
+              <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <IconShieldCheck stroke={1.75} className="h-4 w-4 text-[#7C3AED] dark:text-[#A855F7]" aria-hidden="true" />
+                <span>Document Details (Title &amp; Author)</span>
               </h3>
-              <p className="mt-0.5 text-xs text-zinc-400">
-                Edit PDF info fields or strip all identifying metadata before sharing.
+              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
+                Edit document info or clear all hidden details before sharing.
               </p>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-200 cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer">
               <input
                 type="checkbox"
                 checked={stripMetadata}
                 onChange={(e) => setStripMetadata(e.target.checked)}
                 className="h-4 w-4 accent-[#8B5CF6]"
               />
-              <span>Strip All Metadata</span>
+              <span>Remove All Details</span>
             </label>
           </div>
 
@@ -457,15 +456,15 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                   ['title', 'Title'],
                   ['author', 'Author'],
                   ['subject', 'Subject'],
-                  ['keywords', 'Keywords (comma-separated)'],
-                  ['creator', 'Creator Application'],
-                  ['producer', 'Producer'],
+                  ['keywords', 'Keywords'],
+                  ['creator', 'Created With'],
+                  ['producer', 'Saved By'],
                 ] as const
               ).map(([field, label]) => (
                 <div key={field}>
                   <label
                     htmlFor={`meta-${field}`}
-                    className="block text-xs font-medium text-zinc-400 mb-1"
+                    className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1"
                   >
                     {label}
                   </label>
@@ -476,7 +475,7 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
                     onChange={(e) =>
                       setMetadata((m) => ({ ...m, [field]: e.target.value }))
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-[#09090B] px-3 py-2 text-xs text-zinc-100 focus:border-[#8B5CF6] focus:outline-none"
+                    className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-900 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-100"
                   />
                 </div>
               ))}
@@ -485,39 +484,39 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
         </section>
       </div>
 
-      {/* Right Column: Run Pipeline & Saved Presets */}
+      {/* Right Column: Download & Saved Presets */}
       <aside className="space-y-6">
-        <div className="rounded-xl border border-zinc-800 bg-[#111115] p-6">
-          <h3 className="font-display text-base font-semibold text-zinc-100">
-            Run Pipeline
+        <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+          <h3 className="font-display text-base font-semibold text-zinc-900 dark:text-zinc-100">
+            Ready to Download
           </h3>
-          <p className="mt-1 text-xs text-zinc-400">
-            Executes deterministically in a dedicated Web Worker and downloads the processed PDF.
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            Creates your finished PDF right on your computer.
           </p>
 
-          <dl className="mt-4 space-y-2 border-y border-zinc-800/80 py-3 text-xs">
+          <dl className="mt-4 space-y-2 border-y border-zinc-200 py-3 text-xs dark:border-zinc-800/80">
             <div className="flex justify-between">
-              <dt className="text-zinc-400">Engine Mode</dt>
-              <dd className="font-medium text-zinc-200">
-                {mode === 'lossless' ? 'Lossless Streams' : 'Raster JPEG'}
+              <dt className="text-zinc-500 dark:text-zinc-400">Mode</dt>
+              <dd className="font-medium text-zinc-800 dark:text-zinc-200">
+                {mode === 'lossless' ? 'Keep Text Crisp' : 'Smaller File Size'}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-zinc-400">Watermark</dt>
-              <dd className="font-medium text-zinc-200">
+              <dt className="text-zinc-500 dark:text-zinc-400">Watermark</dt>
+              <dd className="font-medium text-zinc-800 dark:text-zinc-200">
                 {mode === 'lossless' && watermark.enabled ? watermark.text || 'On' : 'Off'}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-zinc-400">Page Numbers</dt>
-              <dd className="font-medium text-zinc-200">
-                {mode === 'lossless' && pageNumbers.enabled ? 'Enabled' : 'Off'}
+              <dt className="text-zinc-500 dark:text-zinc-400">Page Numbers</dt>
+              <dd className="font-medium text-zinc-800 dark:text-zinc-200">
+                {mode === 'lossless' && pageNumbers.enabled ? 'On' : 'Off'}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-zinc-400">Metadata</dt>
-              <dd className="font-medium text-zinc-200">
-                {stripMetadata ? 'Strip All' : 'Preserve / Update'}
+              <dt className="text-zinc-500 dark:text-zinc-400">Document Info</dt>
+              <dd className="font-medium text-zinc-800 dark:text-zinc-200">
+                {stripMetadata ? 'Removed' : 'Kept / Updated'}
               </dd>
             </div>
           </dl>
@@ -539,16 +538,16 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
             }
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#8B5CF6] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#7C3AED] disabled:opacity-40"
           >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span>{busy ? 'Processing...' : 'Optimize & Download PDF'}</span>
+            <IconDownload stroke={1.85} className="h-4 w-4" aria-hidden="true" />
+            <span>{busy ? 'Creating PDF...' : 'Download Finished PDF'}</span>
           </button>
         </div>
 
         {/* Saved Presets */}
-        <div className="rounded-xl border border-zinc-800 bg-[#111115] p-6">
-          <h3 className="text-sm font-semibold text-zinc-100">Saved Presets</h3>
-          <p className="mt-1 text-xs text-zinc-400">
-            Save watermark, numbering, and privacy configurations locally.
+        <div className="rounded-xl border border-zinc-200 bg-white p-6 shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Quick Shortcuts</h3>
+          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
+            One-click settings you can reuse anytime.
           </p>
 
           <div className="mt-3 flex gap-2">
@@ -556,17 +555,17 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
               type="text"
               value={presetName}
               onChange={(e) => setPresetName(e.target.value)}
-              placeholder="Preset name..."
-              className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-[#09090B] px-3 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-[#8B5CF6] focus:outline-none"
+              placeholder="Shortcut name..."
+              className="min-w-0 flex-1 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-[#8B5CF6] focus:outline-none dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-100 dark:placeholder:text-zinc-600"
             />
             <button
               type="button"
               onClick={handleCreatePreset}
               disabled={!presetName.trim()}
-              aria-label="Save preset"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:bg-zinc-800 disabled:opacity-40 shrink-0"
+              aria-label="Save shortcut"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 disabled:opacity-40 shrink-0"
             >
-              <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              <IconBookmarkPlus stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Save</span>
             </button>
           </div>
@@ -575,22 +574,22 @@ export const OptimizeView: React.FC<OptimizeViewProps> = ({
             {presets.map((preset) => (
               <li
                 key={preset.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800/80 bg-[#09090B] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-zinc-800/80 dark:bg-[#09090B]"
               >
                 <button
                   type="button"
                   onClick={() => handleApplyPreset(preset)}
-                  className="min-w-0 flex-1 text-left text-xs font-medium text-zinc-200 hover:text-[#A855F7] truncate"
+                  className="min-w-0 flex-1 text-left text-xs font-medium text-zinc-800 hover:text-[#7C3AED] dark:text-zinc-200 dark:hover:text-[#A855F7] truncate"
                 >
                   {preset.name}
                 </button>
                 <button
                   type="button"
                   onClick={() => onDeletePreset(preset.id)}
-                  aria-label={`Delete preset ${preset.name}`}
-                  className="rounded p-1 text-zinc-500 transition-colors hover:text-red-400"
+                  aria-label={`Delete shortcut ${preset.name}`}
+                  className="rounded p-1 text-zinc-400 transition-colors hover:text-red-600 dark:text-zinc-500 dark:hover:text-red-400"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <IconTrash stroke={1.75} className="h-3.5 w-3.5" />
                 </button>
               </li>
             ))}
