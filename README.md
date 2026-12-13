@@ -1,4 +1,5 @@
 <div align="center">
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/82177ff0-73d1-49b7-887d-242df6081227" />
 
 # ⚡ PDFX
 **PDFs. Without Limits.** — *Client-Side PDF Workspace*
