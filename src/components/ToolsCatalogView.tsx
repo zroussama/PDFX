@@ -1,0 +1,366 @@
+import React, { useMemo, useState } from 'react';
+import {
+  IconArrowUpRight,
+  IconLayoutGrid,
+  IconLayoutList,
+  IconSearch,
+  IconX,
+} from '@tabler/icons-react';
+import {
+  PDFX_TOOLS,
+  TOOL_CATEGORIES,
+  type PdfxToolDefinition,
+  type ToolCategoryId,
+} from '../data/toolsCatalog';
+import { getCategoryIcon, getToolIcon } from '../lib/toolIcons';
+import { StrokeAccent } from './StrokeAccent';
+
+interface ToolsCatalogViewProps {
+  onLaunchTool: (tool: PdfxToolDefinition) => void;
+  selectedCategory?: ToolCategoryId | 'all';
+  onSelectCategory?: (category: ToolCategoryId | 'all') => void;
+}
+
+export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
+  onLaunchTool,
+  selectedCategory: controlledCategory,
+  onSelectCategory,
+}) => {
+  const [query, setQuery] = useState('');
+  const [internalCategory, setInternalCategory] = useState<ToolCategoryId | 'all'>('all');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [hoveredToolId, setHoveredToolId] = useState<string | null>(null);
+
+  const selectedCategory = controlledCategory ?? internalCategory;
+  const setSelectedCategory = (cat: ToolCategoryId | 'all') => {
+    setInternalCategory(cat);
+    onSelectCategory?.(cat);
+  };
+
+  const categoryCounts = useMemo(() => {
+    const map = new Map<ToolCategoryId, number>();
+    for (const tool of PDFX_TOOLS) {
+      map.set(tool.category, (map.get(tool.category) ?? 0) + 1);
+    }
+    return map;
+  }, []);
+
+  const categoryLabelMap = useMemo(() => {
+    const map = new Map<ToolCategoryId, string>();
+    for (const cat of TOOL_CATEGORIES) {
+      map.set(cat.id, cat.label);
+    }
+    return map;
+  }, []);
+
+  const filteredTools = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PDFX_TOOLS.filter((tool) => {
+      if (selectedCategory !== 'all' && tool.category !== selectedCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        tool.name.toLowerCase().includes(q) ||
+        tool.description.toLowerCase().includes(q) ||
+        (categoryLabelMap.get(tool.category) ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [query, selectedCategory, categoryLabelMap]);
+
+  const groupedCategories = useMemo(() => {
+    return TOOL_CATEGORIES.map((cat, index) => ({
+      ...cat,
+      order: index + 1,
+      tools: filteredTools.filter((t) => t.category === cat.id),
+    })).filter((g) => g.tools.length > 0);
+  }, [filteredTools]);
+
+  return (
+    <div className="space-y-8 pb-12">
+      {/* Header & Controls */}
+      <div
+        data-speed="clamp(0.98)"
+        className="flex flex-col gap-5 border-b border-zinc-800/80 pb-6 lg:flex-row lg:items-end lg:justify-between"
+      >
+        <div>
+          <p className="font-mono-tabular text-xs font-medium tracking-wider text-[#A855F7]">
+            LOCAL ENGINE SUITE · {PDFX_TOOLS.length} UTILITIES
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl text-balance">
+            Every PDF workflow in browser memory.
+          </h2>
+          <StrokeAccent active duration={0.6} className="mt-2 h-2 w-32" />
+          <p className="mt-2 max-w-2xl text-sm text-zinc-400">
+            Inspect, impose, sign, convert, repair, and encrypt documents deterministically with zero server uploads.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="relative w-full sm:w-72">
+            <IconSearch
+              stroke={1.75}
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filter tools (e.g. Sign, N-up, JSON)..."
+              aria-label="Search PDFX tools"
+              className="w-full rounded-lg border border-zinc-800 bg-[#111115] py-2 pl-9 pr-8 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-[#8B5CF6] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-500 hover:text-zinc-200"
+              >
+                <IconX stroke={1.75} className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Layout view mode"
+            className="flex items-center rounded-lg border border-zinc-800 bg-[#111115] p-1"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              aria-pressed={viewMode === 'list'}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                viewMode === 'list'
+                  ? 'bg-[#8B5CF6] text-white'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <IconLayoutList stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>List</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              aria-pressed={viewMode === 'grid'}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-[#8B5CF6] text-white'
+                  : 'text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              <IconLayoutGrid stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Grid</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Category Filter Tabs */}
+      <div
+        role="tablist"
+        aria-label="Tool categories"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedCategory === 'all'}
+          onClick={() => setSelectedCategory('all')}
+          className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+            selectedCategory === 'all'
+              ? 'border-[#8B5CF6] bg-[#8B5CF6] text-white'
+              : 'border-zinc-800 bg-[#111115] text-zinc-300 hover:border-zinc-700 hover:text-zinc-100'
+          }`}
+        >
+          <span>All Tools</span>
+          <span className="font-mono-tabular opacity-75">{PDFX_TOOLS.length}</span>
+        </button>
+
+        {TOOL_CATEGORIES.map((cat) => {
+          const active = selectedCategory === cat.id;
+          const count = categoryCounts.get(cat.id) ?? 0;
+          const CatIcon = getCategoryIcon(cat.id);
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                active
+                  ? 'border-[#8B5CF6] bg-[#8B5CF6] text-white'
+                  : 'border-zinc-800 bg-[#111115] text-zinc-300 hover:border-zinc-700 hover:text-zinc-100'
+              }`}
+            >
+              <CatIcon stroke={1.75} className="h-3.5 w-3.5 opacity-85" aria-hidden="true" />
+              <span>{cat.label}</span>
+              <span className="font-mono-tabular opacity-75">{count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Empty search state */}
+      {groupedCategories.length === 0 ? (
+        <div className="rounded-xl border border-zinc-800 bg-[#111115] p-12 text-center">
+          <p className="text-sm font-medium text-zinc-200">
+            No tools match "{query}"
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setQuery('');
+              setSelectedCategory('all');
+            }}
+            className="mt-4 rounded-lg border border-zinc-700 bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-10">
+          {groupedCategories.map((group) => {
+            const CatIcon = getCategoryIcon(group.id);
+            return (
+              <section key={group.id} aria-labelledby={`cat-${group.id}`}>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/70 pb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#111115] text-[#A855F7]">
+                      <CatIcon stroke={1.75} className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h3
+                        id={`cat-${group.id}`}
+                        className="font-display text-lg font-semibold text-zinc-100"
+                      >
+                        {String(group.order).padStart(2, '0')}. {group.label}
+                      </h3>
+                      <p className="text-xs text-zinc-400">{group.description}</p>
+                    </div>
+                  </div>
+                  <span className="font-mono-tabular text-xs text-zinc-500">
+                    {group.tools.length} {group.tools.length === 1 ? 'tool' : 'tools'}
+                  </span>
+                </div>
+
+                {viewMode === 'list' ? (
+                  <div className="divide-y divide-zinc-800/75 overflow-hidden rounded-xl border border-zinc-800 bg-[#111115]">
+                    {group.tools.map((tool, idx) => {
+                      const ToolIcon = getToolIcon(tool);
+                      const isHovered = hoveredToolId === tool.id;
+                      return (
+                        <button
+                          key={tool.id}
+                          type="button"
+                          onClick={() => onLaunchTool(tool)}
+                          onMouseEnter={() => setHoveredToolId(tool.id)}
+                          onMouseLeave={() => setHoveredToolId(null)}
+                          onFocus={() => setHoveredToolId(tool.id)}
+                          onBlur={() => setHoveredToolId(null)}
+                          className="group relative flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B5CF6]"
+                        >
+                          <div className="flex min-w-0 items-center gap-3.5">
+                            <span className="hidden w-6 shrink-0 font-mono-tabular text-[11px] text-zinc-600 sm:inline">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-[#09090B] text-zinc-400 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:text-[#A855F7]">
+                              <ToolIcon stroke={1.65} className="h-[22px] w-[22px]" aria-hidden="true" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-zinc-100 group-hover:text-white truncate">
+                                {tool.name}
+                              </p>
+                              <p className="mt-0.5 text-xs text-zinc-400 truncate">
+                                {tool.description}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-3">
+                            <span className="hidden md:inline text-xs font-medium text-zinc-500 transition-colors group-hover:text-zinc-300">
+                              Open
+                            </span>
+                            <IconArrowUpRight
+                              stroke={1.75}
+                              className="h-4 w-4 text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A855F7]"
+                              aria-hidden="true"
+                            />
+                          </div>
+
+                          {isHovered && (
+                            <StrokeAccent
+                              active
+                              duration={0.38}
+                              strokeColor="#A855F7"
+                              strokeWidth={1.75}
+                              className="pointer-events-none absolute bottom-0.5 right-4 h-1.5 w-16"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {group.tools.map((tool) => {
+                      const ToolIcon = getToolIcon(tool);
+                      const isHovered = hoveredToolId === tool.id;
+                      return (
+                        <button
+                          key={tool.id}
+                          type="button"
+                          onClick={() => onLaunchTool(tool)}
+                          onMouseEnter={() => setHoveredToolId(tool.id)}
+                          onMouseLeave={() => setHoveredToolId(null)}
+                          onFocus={() => setHoveredToolId(tool.id)}
+                          onBlur={() => setHoveredToolId(null)}
+                          className="group relative flex items-start gap-3.5 rounded-xl border border-zinc-800 bg-[#111115] p-4 text-left transition-colors duration-150 hover:border-[#8B5CF6]/60 hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6]"
+                        >
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-[#09090B] text-zinc-400 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:text-[#A855F7]">
+                            <ToolIcon stroke={1.65} className="h-6 w-6" aria-hidden="true" />
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold text-zinc-100 group-hover:text-white truncate">
+                                {tool.name}
+                              </span>
+                              <IconArrowUpRight
+                                stroke={1.75}
+                                className="h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A855F7]"
+                                aria-hidden="true"
+                              />
+                            </div>
+                            <p className="mt-1 text-xs leading-relaxed text-zinc-400">
+                              {tool.description}
+                            </p>
+                          </div>
+
+                          {isHovered && (
+                            <StrokeAccent
+                              active
+                              duration={0.38}
+                              strokeColor="#A855F7"
+                              strokeWidth={1.75}
+                              className="pointer-events-none absolute bottom-1.5 right-4 h-1.5 w-16"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

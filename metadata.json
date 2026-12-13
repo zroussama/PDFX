@@ -1,0 +1,5 @@
+{
+  "name": "PDFX",
+  "description": "Client-side PDF workspace to merge, split, reorder, compress, watermark, and convert images and PDFs directly in browser memory.",
+  "requestFramePermissions": []
+}
