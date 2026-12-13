@@ -1,8 +1,3 @@
-Here is a tailored `README.md` ready for **`[https://github.com/zroussama/PDFX.git](https://github.com/zroussama/PDFX.git)`**, built around **PDFX — PDFs. Without Limits.** (PDF Workspace) with obsidian black, electric violet, and silver visual direction, non-AI deterministic file/document tooling, Mermaid use-case and architecture diagrams, and engineering tables.
-
----
-
-```markdown
 <div align="center">
 
 # ⚡ PDFX
