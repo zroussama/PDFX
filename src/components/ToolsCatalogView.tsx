@@ -1,8 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   IconArrowUpRight,
   IconLayoutGrid,
   IconLayoutList,
+  IconMaximize,
+  IconMinimize,
   IconSearch,
   IconX,
 } from '@tabler/icons-react';
@@ -21,6 +24,14 @@ interface ToolsCatalogViewProps {
   onSelectCategory?: (category: ToolCategoryId | 'all') => void;
 }
 
+const DEFAULT_MINIMIZED_CATEGORIES: ToolCategoryId[] = [
+  'edit-annotate',
+  'convert-to-pdf',
+  'convert-from-pdf',
+  'optimize-repair',
+  'secure-pdf',
+];
+
 export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
   onLaunchTool,
   selectedCategory: controlledCategory,
@@ -30,12 +41,30 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
   const [internalCategory, setInternalCategory] = useState<ToolCategoryId | 'all'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
   const [hoveredToolId, setHoveredToolId] = useState<string | null>(null);
+  const [minimizedCategories, setMinimizedCategories] = useState<Set<ToolCategoryId>>(
+    () => new Set(DEFAULT_MINIMIZED_CATEGORIES),
+  );
 
   const selectedCategory = controlledCategory ?? internalCategory;
   const setSelectedCategory = (cat: ToolCategoryId | 'all') => {
     setInternalCategory(cat);
     onSelectCategory?.(cat);
+    if (cat !== 'all') {
+      setMinimizedCategories((prev) => {
+        if (!prev.has(cat)) return prev;
+        const next = new Set(prev);
+        next.delete(cat);
+        return next;
+      });
+    }
   };
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [minimizedCategories, viewMode, selectedCategory, query]);
 
   const categoryCounts = useMemo(() => {
     const map = new Map<ToolCategoryId, number>();
@@ -76,6 +105,35 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
     })).filter((g) => g.tools.length > 0);
   }, [filteredTools]);
 
+  const hasSearchQuery = query.trim().length > 0;
+  const isFilteringSingleCategory = selectedCategory !== 'all';
+
+  const isCategoryMinimized = (catId: ToolCategoryId) => {
+    if (hasSearchQuery || isFilteringSingleCategory) return false;
+    return minimizedCategories.has(catId);
+  };
+
+  const toggleCategoryMinimized = (catId: ToolCategoryId) => {
+    setMinimizedCategories((prev) => {
+      const next = new Set(prev);
+      if (next.has(catId)) next.delete(catId);
+      else next.add(catId);
+      return next;
+    });
+  };
+
+  const allExpanded =
+    groupedCategories.length > 0 &&
+    groupedCategories.every((g) => !isCategoryMinimized(g.id));
+
+  const toggleAllCategories = () => {
+    if (allExpanded) {
+      setMinimizedCategories(new Set(TOOL_CATEGORIES.map((c) => c.id)));
+    } else {
+      setMinimizedCategories(new Set());
+    }
+  };
+
   return (
     <div className="space-y-8 pb-12">
       {/* Header & Controls */}
@@ -92,12 +150,12 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
           </h2>
           <StrokeAccent active duration={0.6} className="mt-2 h-2 w-32" />
           <p className="mt-2 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
-            Search or pick a category below—every tool runs privately on your own computer.
+            Search, filter, or minimize and maximize each category for the cleanest view.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div className="relative w-full sm:w-72">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="relative w-full sm:w-68">
             <IconSearch
               stroke={1.75}
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500"
@@ -122,6 +180,26 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
               </button>
             )}
           </div>
+
+          {!hasSearchQuery && !isFilteringSingleCategory && (
+            <button
+              type="button"
+              onClick={toggleAllCategories}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-[#8B5CF6]/50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-[#111115] dark:text-zinc-200 dark:hover:text-white whitespace-nowrap"
+            >
+              {allExpanded ? (
+                <>
+                  <IconMinimize stroke={1.75} className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#A855F7]" aria-hidden="true" />
+                  <span>Minimize All</span>
+                </>
+              ) : (
+                <>
+                  <IconMaximize stroke={1.75} className="h-3.5 w-3.5 text-[#7C3AED] dark:text-[#A855F7]" aria-hidden="true" />
+                  <span>Maximize All</span>
+                </>
+              )}
+            </button>
+          )}
 
           <div
             role="group"
@@ -224,136 +302,186 @@ export const ToolsCatalogView: React.FC<ToolsCatalogViewProps> = ({
           </button>
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-5">
           {groupedCategories.map((group) => {
             const CatIcon = getCategoryIcon(group.id);
+            const minimized = isCategoryMinimized(group.id);
+            const canToggle = !hasSearchQuery && !isFilteringSingleCategory;
+
             return (
-              <section key={group.id} aria-labelledby={`cat-${group.id}`}>
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3 dark:border-zinc-800/70">
-                  <div className="flex items-center gap-3">
+              <section
+                key={group.id}
+                aria-labelledby={`cat-${group.id}`}
+                className={`rounded-2xl border transition-colors ${
+                  minimized
+                    ? 'border-zinc-200 bg-white px-5 py-4 shadow-2xs hover:border-[#8B5CF6]/45 dark:border-zinc-800/90 dark:bg-[#111115] dark:shadow-none'
+                    : 'border-zinc-200/80 bg-zinc-50/50 p-5 dark:border-zinc-800/80 dark:bg-[#0D0D11]'
+                }`}
+              >
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-3 ${
+                    minimized ? '' : 'mb-4 border-b border-zinc-200 pb-3.5 dark:border-zinc-800/70'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-white text-[#7C3AED] shadow-2xs dark:border-zinc-800 dark:bg-[#111115] dark:text-[#A855F7] dark:shadow-none">
                       <CatIcon stroke={1.75} className="h-6 w-6" aria-hidden="true" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3
                         id={`cat-${group.id}`}
                         className="font-display text-lg font-semibold text-zinc-900 dark:text-zinc-100"
                       >
                         {String(group.order).padStart(2, '0')}. {group.label}
                       </h3>
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400">{group.description}</p>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 truncate">
+                        {group.description}
+                      </p>
                     </div>
                   </div>
-                  <span className="font-mono-tabular text-xs text-zinc-500">
-                    {group.tools.length} {group.tools.length === 1 ? 'tool' : 'tools'}
-                  </span>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-mono-tabular text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-[#111115] dark:text-zinc-400">
+                      {group.tools.length} {group.tools.length === 1 ? 'tool' : 'tools'}
+                    </span>
+
+                    {canToggle && (
+                      <button
+                        type="button"
+                        onClick={() => toggleCategoryMinimized(group.id)}
+                        aria-expanded={!minimized}
+                        aria-controls={`cat-panel-${group.id}`}
+                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                          minimized
+                            ? 'border-violet-200 bg-violet-50 text-[#7C3AED] hover:bg-violet-100 dark:border-[#8B5CF6]/40 dark:bg-[#8B5CF6]/15 dark:text-[#C4B5FD] dark:hover:bg-[#8B5CF6]/25'
+                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:text-zinc-950 dark:border-zinc-700 dark:bg-[#111115] dark:text-zinc-200 dark:hover:border-zinc-600'
+                        }`}
+                      >
+                        {minimized ? (
+                          <>
+                            <IconMaximize stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Maximize</span>
+                          </>
+                        ) : (
+                          <>
+                            <IconMinimize stroke={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Minimize</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {viewMode === 'list' ? (
-                  <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs dark:divide-zinc-800/75 dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
-                    {group.tools.map((tool, idx) => {
-                      const ToolIcon = getToolIcon(tool);
-                      const isHovered = hoveredToolId === tool.id;
-                      return (
-                        <button
-                          key={tool.id}
-                          type="button"
-                          onClick={() => onLaunchTool(tool)}
-                          onMouseEnter={() => setHoveredToolId(tool.id)}
-                          onMouseLeave={() => setHoveredToolId(null)}
-                          onFocus={() => setHoveredToolId(tool.id)}
-                          onBlur={() => setHoveredToolId(null)}
-                          className="group relative flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-violet-50/50 dark:hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B5CF6]"
-                        >
-                          <div className="flex min-w-0 items-center gap-3.5">
-                            <span className="hidden w-6 shrink-0 font-mono-tabular text-[11px] text-zinc-400 dark:text-zinc-600 sm:inline">
-                              {String(idx + 1).padStart(2, '0')}
-                            </span>
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:bg-violet-50 group-hover:text-[#7C3AED] dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 dark:group-hover:bg-[#09090B] dark:group-hover:text-[#A855F7]">
-                              <ToolIcon stroke={1.65} className="h-[22px] w-[22px]" aria-hidden="true" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white truncate">
-                                {tool.name}
-                              </p>
-                              <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 truncate">
-                                {tool.description}
-                              </p>
-                            </div>
-                          </div>
+                {!minimized && (
+                  <div id={`cat-panel-${group.id}`}>
+                    {viewMode === 'list' ? (
+                      <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs dark:divide-zinc-800/75 dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none">
+                        {group.tools.map((tool, idx) => {
+                          const ToolIcon = getToolIcon(tool);
+                          const isHovered = hoveredToolId === tool.id;
+                          return (
+                            <button
+                              key={tool.id}
+                              type="button"
+                              onClick={() => onLaunchTool(tool)}
+                              onMouseEnter={() => setHoveredToolId(tool.id)}
+                              onMouseLeave={() => setHoveredToolId(null)}
+                              onFocus={() => setHoveredToolId(tool.id)}
+                              onBlur={() => setHoveredToolId(null)}
+                              className="group relative flex w-full items-center justify-between gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-violet-50/50 dark:hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#8B5CF6]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3.5">
+                                <span className="hidden w-6 shrink-0 font-mono-tabular text-[11px] text-zinc-400 dark:text-zinc-600 sm:inline">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:bg-violet-50 group-hover:text-[#7C3AED] dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 dark:group-hover:bg-[#09090B] dark:group-hover:text-[#A855F7]">
+                                  <ToolIcon stroke={1.65} className="h-[22px] w-[22px]" aria-hidden="true" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white truncate">
+                                    {tool.name}
+                                  </p>
+                                  <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400 truncate">
+                                    {tool.description}
+                                  </p>
+                                </div>
+                              </div>
 
-                          <div className="flex shrink-0 items-center gap-3">
-                            <span className="hidden md:inline text-xs font-medium text-zinc-500 transition-colors group-hover:text-[#7C3AED] dark:group-hover:text-zinc-300">
-                              Open
-                            </span>
-                            <IconArrowUpRight
-                              stroke={1.75}
-                              className="h-4 w-4 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7C3AED] dark:text-zinc-500 dark:group-hover:text-[#A855F7]"
-                              aria-hidden="true"
-                            />
-                          </div>
+                              <div className="flex shrink-0 items-center gap-3">
+                                <span className="hidden md:inline text-xs font-medium text-zinc-500 transition-colors group-hover:text-[#7C3AED] dark:group-hover:text-zinc-300">
+                                  Open
+                                </span>
+                                <IconArrowUpRight
+                                  stroke={1.75}
+                                  className="h-4 w-4 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7C3AED] dark:text-zinc-500 dark:group-hover:text-[#A855F7]"
+                                  aria-hidden="true"
+                                />
+                              </div>
 
-                          {isHovered && (
-                            <StrokeAccent
-                              active
-                              duration={0.38}
-                              strokeColor="#8B5CF6"
-                              strokeWidth={1.75}
-                              className="pointer-events-none absolute bottom-0.5 right-4 h-1.5 w-16"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {group.tools.map((tool) => {
-                      const ToolIcon = getToolIcon(tool);
-                      const isHovered = hoveredToolId === tool.id;
-                      return (
-                        <button
-                          key={tool.id}
-                          type="button"
-                          onClick={() => onLaunchTool(tool)}
-                          onMouseEnter={() => setHoveredToolId(tool.id)}
-                          onMouseLeave={() => setHoveredToolId(null)}
-                          onFocus={() => setHoveredToolId(tool.id)}
-                          onBlur={() => setHoveredToolId(null)}
-                          className="group relative flex items-start gap-3.5 rounded-xl border border-zinc-200 bg-white p-4 text-left shadow-2xs transition-colors duration-150 hover:border-[#8B5CF6]/60 hover:bg-violet-50/40 dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none dark:hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6]"
-                        >
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:bg-violet-50 group-hover:text-[#7C3AED] dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 dark:group-hover:bg-[#09090B] dark:group-hover:text-[#A855F7]">
-                            <ToolIcon stroke={1.65} className="h-6 w-6" aria-hidden="true" />
-                          </div>
+                              {isHovered && (
+                                <StrokeAccent
+                                  active
+                                  duration={0.38}
+                                  strokeColor="#8B5CF6"
+                                  strokeWidth={1.75}
+                                  className="pointer-events-none absolute bottom-0.5 right-4 h-1.5 w-16"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        {group.tools.map((tool) => {
+                          const ToolIcon = getToolIcon(tool);
+                          const isHovered = hoveredToolId === tool.id;
+                          return (
+                            <button
+                              key={tool.id}
+                              type="button"
+                              onClick={() => onLaunchTool(tool)}
+                              onMouseEnter={() => setHoveredToolId(tool.id)}
+                              onMouseLeave={() => setHoveredToolId(null)}
+                              onFocus={() => setHoveredToolId(tool.id)}
+                              onBlur={() => setHoveredToolId(null)}
+                              className="group relative flex items-start gap-3.5 rounded-xl border border-zinc-200 bg-white p-4 text-left shadow-2xs transition-colors duration-150 hover:border-[#8B5CF6]/60 hover:bg-violet-50/40 dark:border-zinc-800 dark:bg-[#111115] dark:shadow-none dark:hover:bg-[#171422] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6]"
+                            >
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-600 transition-colors group-hover:border-[#8B5CF6]/50 group-hover:bg-violet-50 group-hover:text-[#7C3AED] dark:border-zinc-800 dark:bg-[#09090B] dark:text-zinc-400 dark:group-hover:bg-[#09090B] dark:group-hover:text-[#A855F7]">
+                                <ToolIcon stroke={1.65} className="h-6 w-6" aria-hidden="true" />
+                              </div>
 
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white truncate">
-                                {tool.name}
-                              </span>
-                              <IconArrowUpRight
-                                stroke={1.75}
-                                className="h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7C3AED] dark:text-zinc-500 dark:group-hover:text-[#A855F7]"
-                                aria-hidden="true"
-                              />
-                            </div>
-                            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                              {tool.description}
-                            </p>
-                          </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-sm font-semibold text-zinc-900 group-hover:text-zinc-950 dark:text-zinc-100 dark:group-hover:text-white truncate">
+                                    {tool.name}
+                                  </span>
+                                  <IconArrowUpRight
+                                    stroke={1.75}
+                                    className="h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#7C3AED] dark:text-zinc-500 dark:group-hover:text-[#A855F7]"
+                                    aria-hidden="true"
+                                  />
+                                </div>
+                                <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                                  {tool.description}
+                                </p>
+                              </div>
 
-                          {isHovered && (
-                            <StrokeAccent
-                              active
-                              duration={0.38}
-                              strokeColor="#8B5CF6"
-                              strokeWidth={1.75}
-                              className="pointer-events-none absolute bottom-1.5 right-4 h-1.5 w-16"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
+                              {isHovered && (
+                                <StrokeAccent
+                                  active
+                                  duration={0.38}
+                                  strokeColor="#8B5CF6"
+                                  strokeWidth={1.75}
+                                  className="pointer-events-none absolute bottom-1.5 right-4 h-1.5 w-16"
+                                />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
               </section>

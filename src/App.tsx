@@ -193,15 +193,18 @@ export function App() {
     [handleOpenStudioTab],
   );
 
-  const scrollToAddedFilesArea = useCallback((delayMs = 120) => {
-    if (scrollTimerRef.current !== null) {
-      window.clearTimeout(scrollTimerRef.current);
-    }
-    setActiveSection('studio');
-    scrollTimerRef.current = window.setTimeout(() => {
-      scrollToPdfxSection('studio-workspace', 92);
-    }, delayMs);
-  }, []);
+  const scrollToAddedFilesArea = useCallback(
+    (delayMs = 120, targetId: 'studio' | 'studio-workspace' = 'studio', offsetPx = 42) => {
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+      setActiveSection('studio');
+      scrollTimerRef.current = window.setTimeout(() => {
+        scrollToPdfxSection(targetId, offsetPx);
+      }, delayMs);
+    },
+    [],
+  );
 
   const holdCourtForShot = useCallback((durationMs = 520) => {
     setShotHold(true);
@@ -331,6 +334,8 @@ export function App() {
       if (fileList.length === 0) return;
       setErrorBanner(null);
       setBusy(true);
+      setActiveSection('studio');
+      scrollToPdfxSection('studio', 42);
 
       let addedPdfs = 0;
       let addedImgs = 0;
@@ -407,7 +412,7 @@ export function App() {
                 : `Added ${addedPdfs} PDF files below.`
               : `Added ${addedImgs} ${addedImgs === 1 ? 'photo' : 'photos'} below.`;
           flashAddedHighlight(lastPdfId, newImageIds, msg);
-          scrollToAddedFilesArea(460);
+          scrollToAddedFilesArea(540, 'studio', 42);
         }
 
         if (addedPdfs === 0 && addedImgs === 0 && errors.length === 0) {
@@ -454,7 +459,7 @@ export function App() {
         [],
         `Added "${sampleName}" (${info.pageCount} pages) below.`,
       );
-      scrollToAddedFilesArea(460);
+      scrollToAddedFilesArea(540, 'studio', 42);
     } catch (err) {
       setErrorBanner(
         err instanceof Error ? err.message : 'Unable to create sample PDF.',
@@ -983,7 +988,11 @@ export function App() {
                 setCourtExpanded(true);
                 handleNavigateSection('studio');
               }}
-              onBrowseFiles={() => globalFileInputRef.current?.click()}
+              onBrowseFiles={() => {
+                setActiveSection('studio');
+                scrollToPdfxSection('studio', 42);
+                globalFileInputRef.current?.click();
+              }}
             />
 
             {/* Simple Guided PDF Workspace */}

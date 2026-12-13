@@ -21,13 +21,32 @@ export function scrollToPdfxSection(sectionId: string, offsetPx = 84) {
   if (!el) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const smoother = ScrollSmoother.get();
-  if (smoother && !prefersReduced) {
-    ScrollTrigger.refresh();
-    smoother.scrollTo(el, true, `top ${offsetPx}px`);
-  } else {
-    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
-  }
+  const runScroll = () => {
+    const targetEl = document.getElementById(sectionId);
+    if (!targetEl) return;
+    const smoother = ScrollSmoother.get();
+    if (smoother && !prefersReduced) {
+      ScrollTrigger.refresh();
+      const targetY = Math.max(
+        0,
+        smoother.scrollTop() + targetEl.getBoundingClientRect().top - offsetPx,
+      );
+      smoother.scrollTo(targetY, true);
+    } else {
+      const targetY = Math.max(
+        0,
+        window.scrollY + targetEl.getBoundingClientRect().top - offsetPx,
+      );
+      window.scrollTo({
+        top: targetY,
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+    }
+  };
+
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(runScroll);
+  });
 }
 
 export function usePdfxSmoothScroll(
