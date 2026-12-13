@@ -29,6 +29,9 @@
 * **Obsidian + Electric Violet + Silver UI:** High-contrast dark workspace (`#09090B` obsidian ground, `#8B5CF6` / `#A855F7` electric violet accents, `#E4E4E7` silver typography and telemetry) with spring motion and a magnetic dropzone.
 * **Deterministic Tool Pipelines:** Chain standard document and image actions (such as image-to-PDF conversion, page reordering, splitting, and archive bundling) predictably.
 
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/91bc66bc-f1b8-4e97-a1f5-2d995189fa97" />
+
+
 ---
 
 ## 🏗 System Architecture
