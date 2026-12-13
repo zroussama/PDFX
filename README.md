@@ -183,10 +183,5 @@ This project is licensed under the **MIT License**. See the [`LICENSE`](https://
 
 ```
 
----
-
-### Quick Notes for `zroussama/PDFX`
-* Adjust the `next.config.ts` and `LICENSE` sections once you pick your exact bundler setup and license file in the repo.
-* Keep feature descriptions aligned with the exact operations you ship first (such as **Merge PDF**, **Split / Unmerge PDF**, **Image to PDF**, and **Batch ZIP**) so the `README.md` accurately reflects your live implementation.
 
 ```
